@@ -123,6 +123,7 @@ const Prompt: React.FC<PromptProps> = ({ scrollIntoView }) => {
   );
   const query: string = useSelector((s: State) => s.plugins?.ols?.get('query'));
 
+
   const [error, setError] = React.useState<string>();
   const [isEventsModalOpen, , openEventsModal, closeEventsModal] = useBoolean(false);
   const [isLogModalOpen, , openLogModal, closeLogModal] = useBoolean(false);
@@ -293,6 +294,12 @@ const Prompt: React.FC<PromptProps> = ({ scrollIntoView }) => {
             icon={<OutlinedQuestionCircleIcon />}
             id="ask"
             value="ask"
+            onClick={() => {
+              setIsOpen(false);
+              requestAnimationFrame(() => {
+                setTimeout(() => dispatch(setIsTroubleshooting(false)), 0);
+              });
+            }}
           >
             {t('Ask')}
           </DropdownItem>
@@ -302,6 +309,12 @@ const Prompt: React.FC<PromptProps> = ({ scrollIntoView }) => {
             icon={<WrenchIcon />}
             id="troubleshooting"
             value="troubleshooting"
+            onClick={() => {
+              setIsOpen(false);
+              requestAnimationFrame(() => {
+                setTimeout(() => dispatch(setIsTroubleshooting(true)), 0);
+              });
+            }}
           >
             {t('Troubleshooting')}
           </DropdownItem>
@@ -322,6 +335,7 @@ const Prompt: React.FC<PromptProps> = ({ scrollIntoView }) => {
       t,
     ],
   );
+
 
   const onAttachMenuSelect = React.useCallback(
     (_ev: React.MouseEvent, attachmentType: string | number) => {

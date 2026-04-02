@@ -38,9 +38,24 @@ echo "Console URL: http://localhost:${CONSOLE_PORT}"
 if [ -x "$(command -v podman)" ]; then
     if [ "$(uname -s)" = "Linux" ]; then
         # Use host networking on Linux since host.containers.internal is unreachable in some environments.
-        BRIDGE_PLUGINS="lightspeed-console-plugin=http://localhost:9001"
+        BRIDGE_PLUGINS="lightspeed-console-plugin=http://localhost:9001,monitoring-plugin=http://localhost:9443"
+        # Create properly formatted JSON for plugin proxy
+        PLUGIN_PROXY_JSON='{
+          "services": [
+            {
+              "consoleAPIPath": "/api/proxy/plugin/lightspeed-console-plugin/ols/",
+              "endpoint": "http://localhost:'"${OLS_PORT}"'",
+              "authorize": true
+            },
+            {
+              "consoleAPIPath": "/api/proxy/plugin/monitoring-console-plugin/perses/",
+              "endpoint": "http://localhost:8082",
+              "authorize": true
+            }
+          ]
+        }'
         podman run --pull always --rm --network=host --env-file <(set | grep BRIDGE) \
-        --env BRIDGE_PLUGIN_PROXY='{"services": [{"consoleAPIPath": "/api/proxy/plugin/lightspeed-console-plugin/ols/", "endpoint": "http://localhost:'"${OLS_PORT}"'", "authorize": true}]}' \
+        --env BRIDGE_PLUGIN_PROXY="$PLUGIN_PROXY_JSON" \
         $CONSOLE_IMAGE
     else
         BRIDGE_PLUGINS="lightspeed-console-plugin=http://host.containers.internal:9001"
